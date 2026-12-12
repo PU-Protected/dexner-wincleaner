@@ -16,7 +16,7 @@ from i18n import t
 
 # ---------- KONFIGURÁCIA ----------
 GITHUB_REPO = "PU-Protected/dexner-wincleaner"
-CURRENT_VERSION = "v2.2"  # fallback (ak nie je parameter)
+CURRENT_VERSION = "v2.3"  # fallback (ak nie je parameter)
 GITHUB_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
 
