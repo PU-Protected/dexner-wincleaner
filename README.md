@@ -2,7 +2,7 @@
 
 > A complete tool for repairing, cleaning, and optimizing Windows 10/11.
 
-[![Version](https://img.shields.io/badge/version-v2.2-00d4ff?style=flat-square)](https://github.com/PU-Protected/dexner-wincleaner/releases)
+[![Version](https://img.shields.io/badge/version-v2.3-00d4ff?style=flat-square)](https://github.com/PU-Protected/dexner-wincleaner/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue?style=flat-square)]()
 [![Python](https://img.shields.io/badge/python-3.10%2B-yellow?style=flat-square)]()
@@ -38,13 +38,28 @@ animations off, Startup Manager, Game Mode, RAM test.
 - Game boost: safe steps, waits for every step
 - Restore gaming defaults
 
-### 🧰 Windows tweaks
-- 13 selectable tweaks: telemetry, unneeded services, telemetry tasks, ads and tips,
+### 🧰 Windows tweaks (23)
+One exe runs on Windows 10 and Windows 11. The page shows your version and build.
+A tweak that belongs to one version only is marked and skipped on the other version.
+All tweaks are safe and reversible with **Restore default values**.
+
+Speed and privacy:
+- telemetry, unneeded services, telemetry tasks, ads and tips,
   web search and Cortana, Copilot, Widgets and Chat, background apps,
   Delivery Optimization, Store updates, faster startup, NTFS tuning,
   Windows Error Reporting
-- Tick what you want, then run all selected tweaks
-- Restore default values
+- activity history and Timeline
+- search highlights (Windows 11)
+- faster menus, no Aero Shake
+- shorter time to shut down services
+- TCP tuning (auto-tuning and RSS, IPv6 stays on)
+- fewer recent items in Start
+- Fast Startup off
+
+Safety:
+- Autoplay and Autorun off
+- Remote Assistance off
+- no automatic restart from Windows Update
 
 ### 🌐 Network Tools (7 tools)
 Flush DNS, reset Winsock, reset TCP/IP, renew IP, ping test, IP config, Wi-Fi profiles.
