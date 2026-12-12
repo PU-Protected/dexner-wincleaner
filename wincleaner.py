@@ -83,7 +83,7 @@ except Exception:
     pass
 
 APP_NAME = "Dexner Ultimate Tool"
-APP_VERSION = "v2.2"
+APP_VERSION = "v2.3"
 GITHUB_REPO = "PU-Protected/dexner-wincleaner"
 ACCENT = "#00d4ff"
 ACCENT_HOVER = "#00a8cc"
@@ -172,6 +172,19 @@ def get_windows_info():
         else:
             return "Windows 10", build
     return f"Windows {release}", build
+
+
+def windows_build():
+    """Cislo buildu Windows (0 ak sa neda precitat)."""
+    try:
+        return int(platform.version().split(".")[-1])
+    except Exception:
+        return 0
+
+
+def is_win11():
+    """True na Windows 11 (build 22000 a viac)."""
+    return windows_build() >= 22000
 
 
 # ---------- ZOZNAM BLOATWARE ----------
@@ -1544,7 +1557,11 @@ class WinCleaner(ctk.CTk):
         ctk.CTkLabel(page, text=t("tweaks_sub"),
                      font=("Segoe UI", 12), text_color=TEXT_DIM).pack(anchor="w", padx=30, pady=(0, 4))
         ctk.CTkLabel(page, text=f"⚠️ {t('tweaks_hint')}",
-                     font=("Segoe UI", 11), text_color=WARNING_YELLOW).pack(anchor="w", padx=30, pady=(0, 15))
+                     font=("Segoe UI", 11), text_color=WARNING_YELLOW).pack(anchor="w", padx=30, pady=(0, 4))
+
+        win_name, win_build = get_windows_info()
+        ctk.CTkLabel(page, text="🪟 " + t("compat_line", name=win_name, build=win_build),
+                     font=("Segoe UI", 11), text_color=ACCENT).pack(anchor="w", padx=30, pady=(0, 15))
 
         scroll = ctk.CTkScrollableFrame(page, fg_color=BG_DARK)
         scroll.pack(fill="both", expand=True, padx=20, pady=(0, 10))
@@ -1552,23 +1569,34 @@ class WinCleaner(ctk.CTk):
         self.tweak_vars = {}
         self.tweak_actions = {}
 
+        # (kluc, nazov, popis, akcia, len pre Win 11?)
         tools = [
-            ("telemetry", f"📊 {t('t_telemetry_title')}", t("t_telemetry_desc"), self.tweaks_telemetry),
-            ("services", f"🔧 {t('t_services_title')}", t("t_services_desc"), self.tweaks_services),
-            ("tasks", f"🗓️ {t('t_tasks_title')}", t("t_tasks_desc"), self.tweaks_tasks),
-            ("ads", f"📢 {t('t_ads_title')}", t("t_ads_desc"), self.tweaks_ads),
-            ("search", f"🔍 {t('t_search_title')}", t("t_search_desc"), self.tweaks_search_web),
-            ("copilot", f"🤖 {t('t_copilot_title')}", t("t_copilot_desc"), self.tweaks_copilot),
-            ("widgets", f"📰 {t('t_widgets_title')}", t("t_widgets_desc"), self.tweaks_widgets),
-            ("bgapps", f"🧩 {t('t_bgapps_title')}", t("t_bgapps_desc"), self.tweaks_bg_apps),
-            ("delivery", f"📥 {t('t_delivery_title')}", t("t_delivery_desc"), self.tweaks_delivery),
-            ("store", f"🏪 {t('t_store_title')}", t("t_store_desc"), self.tweaks_store),
-            ("boot", f"🚀 {t('t_boot_title')}", t("t_boot_desc"), self.tweaks_boot),
-            ("ntfs", f"💽 {t('t_ntfs_title')}", t("t_ntfs_desc"), self.tweaks_ntfs),
-            ("wer", f"❗ {t('t_wer_title')}", t("t_wer_desc"), self.tweaks_error_reporting),
+            ("telemetry", f"📊 {t('t_telemetry_title')}", t("t_telemetry_desc"), self.tweaks_telemetry, False),
+            ("services", f"🔧 {t('t_services_title')}", t("t_services_desc"), self.tweaks_services, False),
+            ("tasks", f"🗓️ {t('t_tasks_title')}", t("t_tasks_desc"), self.tweaks_tasks, False),
+            ("ads", f"📢 {t('t_ads_title')}", t("t_ads_desc"), self.tweaks_ads, False),
+            ("search", f"🔍 {t('t_search_title')}", t("t_search_desc"), self.tweaks_search_web, False),
+            ("copilot", f"🤖 {t('t_copilot_title')}", t("t_copilot_desc"), self.tweaks_copilot, False),
+            ("widgets", f"📰 {t('t_widgets_title')}", t("t_widgets_desc"), self.tweaks_widgets, False),
+            ("bgapps", f"🧩 {t('t_bgapps_title')}", t("t_bgapps_desc"), self.tweaks_bg_apps, False),
+            ("delivery", f"📥 {t('t_delivery_title')}", t("t_delivery_desc"), self.tweaks_delivery, False),
+            ("store", f"🏪 {t('t_store_title')}", t("t_store_desc"), self.tweaks_store, False),
+            ("boot", f"🚀 {t('t_boot_title')}", t("t_boot_desc"), self.tweaks_boot, False),
+            ("ntfs", f"💽 {t('t_ntfs_title')}", t("t_ntfs_desc"), self.tweaks_ntfs, False),
+            ("wer", f"❗ {t('t_wer_title')}", t("t_wer_desc"), self.tweaks_error_reporting, False),
+            ("activity", f"🕘 {t('t_activity_title')}", t("t_activity_desc"), self.tweaks_activity, False),
+            ("search_hl", f"🔆 {t('t_search_hl_title')}", t("t_search_hl_desc"), self.tweaks_search_highlights, True),
+            ("autoplay", f"💿 {t('t_autoplay_title')}", t("t_autoplay_desc"), self.tweaks_autoplay, False),
+            ("remote", f"🛰️ {t('t_remote_title')}", t("t_remote_desc"), self.tweaks_remote_assist, False),
+            ("reboot", f"🔁 {t('t_reboot_title')}", t("t_reboot_desc"), self.tweaks_no_auto_reboot, False),
+            ("fastboot", f"⚡ {t('t_fastboot_title')}", t("t_fastboot_desc"), self.tweaks_fast_startup_off, False),
+            ("menu", f"📋 {t('t_menu_title')}", t("t_menu_desc"), self.tweaks_fast_menus, False),
+            ("killto", f"⏱️ {t('t_killto_title')}", t("t_killto_desc"), self.tweaks_shorter_shutdown, False),
+            ("tcp", f"🌐 {t('t_tcp_title')}", t("t_tcp_desc"), self.tweaks_tcp_tuning, False),
+            ("startdocs", f"🗂️ {t('t_startdocs_title')}", t("t_startdocs_desc"), self.tweaks_start_recent_off, False),
         ]
 
-        for key, title, desc, action in tools:
+        for key, title, desc, action, win11_only in tools:
             card = ctk.CTkFrame(scroll, fg_color=BG_CARD, corner_radius=12)
             card.pack(fill="x", padx=10, pady=6)
 
@@ -1578,6 +1606,9 @@ class WinCleaner(ctk.CTk):
 
             left = ctk.CTkFrame(card, fg_color="transparent")
             left.pack(side="left", fill="both", expand=True, padx=20, pady=12)
+
+            if win11_only and not is_win11():
+                title = f"{title}  ·  {t('badge_win11')}"
 
             ctk.CTkCheckBox(left, text=title, variable=var,
                             fg_color=ACCENT, hover_color=ACCENT_HOVER,
@@ -1899,6 +1930,145 @@ class WinCleaner(ctk.CTk):
         thread.start()
         return thread
 
+    # ---------- NOVE TWEAKY (Win 10 + Win 11) ----------
+    def _run_tweak(self, log_key, ok_key, apply_fn, win11_only=False):
+        """Spusti jeden tweak vo vlakne a zapis vysledok do logu."""
+        self.log_a(log_key)
+
+        def run():
+            if win11_only and not is_win11():
+                self.after(0, lambda: self.log_info("skip_win11"))
+                return
+            try:
+                apply_fn()
+                self.after(0, lambda: self.log_ok(ok_key))
+            except Exception as e:
+                self.after(0, lambda msg=str(e): self.log_err_text(msg))
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        return thread
+
+    def _apply_activity_history_off(self):
+        base = r"Software\Microsoft\Windows\CurrentVersion\System"
+        self._set_hkcu(base, "EnableActivityFeed", 0, winreg.REG_DWORD)
+        self._set_hkcu(base, "PublishUserActivities", 0, winreg.REG_DWORD)
+        self._set_hkcu(base, "UploadUserActivities", 0, winreg.REG_DWORD)
+
+    def tweaks_activity(self):
+        return self._run_tweak("log_t_activity", "ok_t_activity",
+                               self._apply_activity_history_off)
+
+    def _apply_search_highlights_off(self):
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\SearchSettings",
+                       "IsDynamicSearchBoxEnabled", 0, winreg.REG_DWORD)
+
+    def tweaks_search_highlights(self):
+        return self._run_tweak("log_t_search_hl", "ok_t_search_hl",
+                               self._apply_search_highlights_off, win11_only=True)
+
+    def _apply_autoplay_off(self):
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers",
+                       "DisableAutoplay", 1, winreg.REG_DWORD)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer",
+                       "NoDriveTypeAutoRun", 255, winreg.REG_DWORD)
+
+    def tweaks_autoplay(self):
+        return self._run_tweak("log_t_autoplay", "ok_t_autoplay",
+                               self._apply_autoplay_off)
+
+    def _apply_remote_assist_off(self):
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control\Remote Assistance",
+                       "fAllowToGetHelp", 0, winreg.REG_DWORD)
+
+    def tweaks_remote_assist(self):
+        return self._run_tweak("log_t_remote", "ok_t_remote",
+                               self._apply_remote_assist_off)
+
+    def _apply_no_auto_reboot(self):
+        self._set_hklm(r"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU",
+                       "NoAutoRebootWithLoggedOnUsers", 1, winreg.REG_DWORD)
+
+    def tweaks_no_auto_reboot(self):
+        return self._run_tweak("log_t_reboot", "ok_t_reboot",
+                               self._apply_no_auto_reboot)
+
+    def _apply_fast_startup_off(self):
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control\Session Manager\Power",
+                       "HiberbootEnabled", 0, winreg.REG_DWORD)
+
+    def tweaks_fast_startup_off(self):
+        return self._run_tweak("log_t_fastboot", "ok_t_fastboot",
+                               self._apply_fast_startup_off)
+
+    def _apply_fast_menus(self):
+        self._set_hkcu(r"Control Panel\Desktop", "MenuShowDelay", "0", winreg.REG_SZ)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                       "DisallowShaking", 1, winreg.REG_DWORD)
+
+    def tweaks_fast_menus(self):
+        return self._run_tweak("log_t_menu", "ok_t_menu",
+                               self._apply_fast_menus)
+
+    def _apply_shorter_shutdown(self):
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout",
+                       "2000", winreg.REG_SZ)
+
+    def tweaks_shorter_shutdown(self):
+        return self._run_tweak("log_t_killto", "ok_t_killto",
+                               self._apply_shorter_shutdown)
+
+    def _apply_tcp_tuning(self):
+        for args in (["autotuninglevel=normal"], ["rss=enabled"]):
+            result = run_args(["netsh", "int", "tcp", "set", "global"] + args)
+            if result.returncode != 0:
+                message = (result.stderr or result.stdout or "").strip()[:120]
+                raise RuntimeError(message or "netsh zlyhal")
+
+    def tweaks_tcp_tuning(self):
+        return self._run_tweak("log_t_tcp", "ok_t_tcp",
+                               self._apply_tcp_tuning)
+
+    def _apply_start_recent_off(self):
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                       "Start_TrackDocs", 0, winreg.REG_DWORD)
+
+    def tweaks_start_recent_off(self):
+        return self._run_tweak("log_t_startdocs", "ok_t_startdocs",
+                               self._apply_start_recent_off)
+
+    def _restore_extra_tweaks(self):
+        """Vrati nové tweaky na predvolené hodnoty Windows."""
+        system = r"Software\Microsoft\Windows\CurrentVersion\System"
+        self._set_hkcu(system, "EnableActivityFeed", 1, winreg.REG_DWORD)
+        self._set_hkcu(system, "PublishUserActivities", 1, winreg.REG_DWORD)
+        self._set_hkcu(system, "UploadUserActivities", 1, winreg.REG_DWORD)
+
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\SearchSettings",
+                       "IsDynamicSearchBoxEnabled", 1, winreg.REG_DWORD)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers",
+                       "DisableAutoplay", 0, winreg.REG_DWORD)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer",
+                       "NoDriveTypeAutoRun", 145, winreg.REG_DWORD)
+
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control\Remote Assistance",
+                       "fAllowToGetHelp", 1, winreg.REG_DWORD)
+        self._del_hklm(r"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU",
+                       "NoAutoRebootWithLoggedOnUsers")
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control\Session Manager\Power",
+                       "HiberbootEnabled", 1, winreg.REG_DWORD)
+
+        self._set_hkcu(r"Control Panel\Desktop", "MenuShowDelay", "400", winreg.REG_SZ)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                       "DisallowShaking", 0, winreg.REG_DWORD)
+        self._set_hklm(r"SYSTEM\CurrentControlSet\Control", "WaitToKillServiceTimeout",
+                       "5000", winreg.REG_SZ)
+        self._set_hkcu(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced",
+                       "Start_TrackDocs", 1, winreg.REG_DWORD)
+
+        run_args(["netsh", "int", "tcp", "set", "global", "autotuninglevel=normal"])
+        run_args(["netsh", "int", "tcp", "set", "global", "rss=enabled"])
+
     def tweaks_restore_defaults(self):
         if not messagebox.askyesno(t("t_undo_title"), t("t_undo_confirm")):
             return
@@ -1940,6 +2110,8 @@ class WinCleaner(ctk.CTk):
                                "AutoDownload", 4, winreg.REG_DWORD)
                 self._set_hklm(r"SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config",
                                "DODownloadMode", 1, winreg.REG_DWORD)
+
+                self._restore_extra_tweaks()
 
                 run_args(["fsutil", "behavior", "set", "memoryusage", "1"])
                 for task in TELEMETRY_TASKS:
