@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Dexner Ultimate Tool - Firestore Security Rules
+// Vloz do Firebase Console -> Firestore Database -> Rules -> Publish.
+//
+// Klient uz nema servisny kluc. Vsetko ide cez ID token pouzivatela.
+// Admin sa pozna podla custom claim "admin" (nastavi ho admin.py pri pridani admina).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function ownsTicket(ticketId) {
+      return get(/databases/$(database)/documents/tickets/$(ticketId)).data.user_email == myEmail();
+    }
+
+    // ----- zoznam adminov -----
+    match /admins/{email} {
+      // kazdy vidi iba svoj zaznam (aby appka poznala rolu)
+      allow get: if signedIn() && email == myEmail();
+      // zapis len admin
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    // ----- tickety -----
+    match /tickets/{ticketId} {
+      allow get, list: if signedIn()
+        && (resource.data.user_email == myEmail() || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.user_email == myEmail();
+
+      allow update: if signedIn()
+        && (resource.data.user_email == myEmail() || isAdmin());
+
+      allow delete: if isAdmin();
+
+      // ----- spravy v tickete -----
+      match /messages/{messageId} {
+        // Stare spravy nemaju user_email. Jednu taku spravu pusti,
+        // ak ticket patri prihlasenemu pouzivatelovi.
+        // Zoznam sprav (list) vsak potrebuje user_email -> spusti migraciu
+        // na admin stranke (tlacidlo "Opravit stare tickety").
+        allow get: if signedIn() && (
+          isAdmin()
+          || resource.data.user_email == myEmail()
+          || (!resource.data.keys().hasAny(['user_email']) && ownsTicket(ticketId))
+        );
+
+        allow list: if signedIn()
+          && (resource.data.user_email == myEmail() || isAdmin());
+
+        allow create: if signedIn() && (
+          isAdmin() ||
+          (request.resource.data.user_email == myEmail()
+           && request.resource.data.sender == myEmail())
+        );
+
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}
