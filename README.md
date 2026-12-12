@@ -2,7 +2,7 @@
 
 > A complete tool for repairing, cleaning, and optimizing Windows 10/11.
 
-[![Version](https://img.shields.io/badge/version-v2.0-00d4ff?style=flat-square)](https://github.com/PU-Protected/dexner-wincleaner/releases)
+[![Version](https://img.shields.io/badge/version-v2.2-00d4ff?style=flat-square)](https://github.com/PU-Protected/dexner-wincleaner/releases)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue?style=flat-square)]()
 [![Python](https://img.shields.io/badge/python-3.10%2B-yellow?style=flat-square)]()
@@ -12,88 +12,141 @@
 ## 🚀 Features
 
 ### 📊 Dashboard
-- 🪟 Windows info (version + build)
-- 🔥 Live CPU monitoring
-- 🧠 Live RAM monitoring
-- 💾 Disk info (free space)
-- ⚡ Quick actions (clean, network reset, performance boost)
+- Windows version and build
+- Live CPU and RAM values
+- Disk usage
+- Quick actions: quick clean, network reset, performance boost
 
 ### 🧹 Deep Cleaner (9 tools)
-- 🗑️ Clean TEMP files
-- ♻️ Empty Recycle Bin
-- 📦 Prefetch cache
-- 🌐 DNS cache
-- 🖼️ Thumbnail cache
-- 📥 Windows Update cache
-- 🌐 Browser cache (Chrome, Edge, Firefox)
-- 💾 Create Restore Point
-- 🔄 Restart Explorer
+TEMP files, Recycle Bin, Prefetch, DNS cache, thumbnail cache, Windows Update cache,
+browser cache (Chrome, Edge, Brave, Firefox), restore point, restart Explorer.
 
 ### 📦 Debloat
-- 30+ preinstalled bloatware apps
-- Bulk selection (Select all / Deselect all)
-- Safe removal via PowerShell
+- 30+ preinstalled apps
+- Select all / deselect all
+- Safe removal with PowerShell
 
-### ⚡ Performance Boost
-- 🔥 High Performance power plan
-- 🚫 Disable telemetry (DiagTrack)
-- 🔄 Disable SysMain (Superfetch)
-- 🔍 Disable Windows Search
-- 📈 Disable animations
-- 🚀 Startup Manager
-- 🎮 Game Mode
-- 🧠 RAM test
+### ⚡ Performance
+High Performance power plan, telemetry off, SysMain off, Windows Search off,
+animations off, Startup Manager, Game Mode, RAM test.
+
+### 🎮 Gaming
+- 12 tools: Game Mode, Game DVR off, Ultimate Performance, CPU at 100 %, HAGS,
+  Power Throttling off, MMCSS and network priority, mouse acceleration off,
+  Nagle off, visual effects at minimum, hibernation off, Xbox services off
+- Status panel: power plan, Game Mode, HAGS, Game DVR
+- Game boost: safe steps, waits for every step
+- Restore gaming defaults
+
+### 🧰 Windows tweaks
+- 13 selectable tweaks: telemetry, unneeded services, telemetry tasks, ads and tips,
+  web search and Cortana, Copilot, Widgets and Chat, background apps,
+  Delivery Optimization, Store updates, faster startup, NTFS tuning,
+  Windows Error Reporting
+- Tick what you want, then run all selected tweaks
+- Restore default values
 
 ### 🌐 Network Tools (7 tools)
-- 🌐 Flush DNS
-- 🔌 Reset Winsock
-- 📡 Reset TCP/IP
-- 🔄 Renew IP
-- 📊 Ping test
-- 🌍 IP Config
-- 📶 Wi-Fi Profiles
+Flush DNS, reset Winsock, reset TCP/IP, renew IP, ping test, IP config, Wi-Fi profiles.
 
 ### 💻 System Info
-- Detailed PC information
-- CPU, RAM, GPU, Disk
-- Uptime, Last boot
+CPU, RAM, GPU, disk, uptime, last boot.
 
-### 👤 Profile + 👑 Admin Panel
-- Cloud login (Firebase)
+### 👤 Profile + 👑 Admin panel
+- Cloud login (Firebase Authentication)
 - IP address, country, city, ISP
-- Admin roles (Owner/Admin)
-- User management (Ban, Delete, Reset)
+- Roles: owner, admin, consumer
+- User management: ban, unban, delete, password reset
+- Support tickets
 
 ### 🔄 Auto-updater
-- Checks for new versions from GitHub
-- Silent check on startup
-- Manual check in Settings
+Checks GitHub releases and installs a new version.
 
-### 🌍 Multi-language
-- 🇨🇿 Čeština
-- 🇸🇰 Slovenčina
-- 🇬🇧 English
-- 🇷🇺 Русский
-- 🇩🇪 Deutsch
-- 🇵🇱 Polski
+### 🌍 Languages
+CZ, SK, EN, RU, DE, PL.
 
 ---
 
 ## 📥 Download
 
-**Latest version:** [Download from Releases](https://github.com/PU-Protected/dexner-wincleaner/releases/latest)
+**Latest version:** [Releases](https://github.com/PU-Protected/dexner-wincleaner/releases/latest)
 
-### System Requirements
-- **Windows 10 / 11** (64-bit)
-- **Python NOT REQUIRED** (everything is bundled in the `.exe`)
-- **Admin rights required** (for system operations)
+Requirements:
+- Windows 10 / 11 (64-bit)
+- Python is not needed for the `.exe`
+- Admin rights (the app asks for them)
 
 ---
 
-## 🛠️ Run from Source
+## 🛠️ Run from source
 
-If you prefer to run from source (safer, no `.exe` false positives):
+```bash
+pip install customtkinter requests packaging pillow
+pip install firebase-admin        # only for the admin panel
+copy firebase_config.example.json firebase_config.json
+# open firebase_config.json and fill in your own Firebase project values
+python wincleaner.py
+```
 
+`firebase_config.json` is not in this repository. Make your own file from the example.
 
+### Admin panel (optional)
+
+The admin panel needs a Firebase service account key:
+
+```
+%APPDATA%\DexnerUltimateTool\firebase_admin_key.json
+```
+
+Without this file the app runs normally, only the admin page is hidden.
+The key is never bundled into the `.exe` and is ignored by git.
+
+### Firestore rules
+
+Support tickets use the Firestore REST API with the user's own ID token.
+Publish `firestore.rules` in Firebase Console → Firestore Database → Rules.
+The rules let a user read and write only their own tickets and give admins full access.
+
+After you change the admin list, open the Admin page once. The app sets the
+`admin` custom claim, which the rules use.
+
+---
+
+## 🏗️ Build the exe
+
+```bash
+python -m PyInstaller DexnerUltimateTool.spec --noconfirm --clean
+```
+
+The build reads `firebase_config.json` from the project folder. The
+`firebase_admin_key.json` file is **not** packed into the exe on purpose.
+
+---
+
+## 🔒 Security
+
+- No service account key in this repository and no key in the released exe.
+- `firebase_config.json` and `firebase_admin_key.json` are ignored by git.
+- Admin rights are checked by Firestore rules with a custom claim.
+- If a key ever leaks, create a new key in Firebase Console and delete the old one.
+
+---
+
+## 📁 Project files
+
+| File | Purpose |
+|---|---|
+| `wincleaner.py` | Main app and all pages |
+| `login_window.py` | Login and register window |
+| `auth.py` | Firebase Auth (REST) and session token |
+| `ticket.py` | Tickets through Firestore REST |
+| `admin.py` | Admin tools (service account, admin PC only) |
+| `i18n.py` | Translations (6 languages) |
+| `updater.py`, `update_window.py` | Auto-updater |
+| `firestore.rules` | Firestore security rules |
+| `firebase_config.example.json` | Template for local Firebase settings |
+| `DexnerUltimateTool.spec` | PyInstaller build file |
+
+---
 
 # ⚡ Made with ❤️ by Dexner
